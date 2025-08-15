@@ -1,1 +1,4 @@
-rootProject.name = 'CarRental'
+rootProject.name = 'car-rental'
+include 'vehicle-availability-service'
+include 'booking-service'
+include 'customer-service'

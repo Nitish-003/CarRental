@@ -1,9 +1,144 @@
+version: '3.8'
+
 services:
-  postgres:
-    image: 'postgres:latest'
+  # PostgreSQL Database for Vehicle Availability Service
+  vehicle-availability-db:
+    image: 'postgres:15'
+    container_name: vehicle-availability-db
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - 'POSTGRES_DB=vehicle_availability_db'
+      - 'POSTGRES_USER=postgres'
+      - 'POSTGRES_PASSWORD=password'
     ports:
-      - '5432'
+      - '5432:5432'
+    volumes:
+      - vehicle_availability_data:/var/lib/postgresql/data
+    networks:
+      - car-rental-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vehicle_availability_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Database for Booking Service
+  booking-db:
+    image: 'postgres:15'
+    container_name: booking-db
+    environment:
+      - 'POSTGRES_DB=booking_db'
+      - 'POSTGRES_USER=postgres'
+      - 'POSTGRES_PASSWORD=password'
+    ports:
+      - '5433:5432'
+    volumes:
+      - booking_data:/var/lib/postgresql/data
+    networks:
+      - car-rental-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d booking_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Database for Customer Service
+  customer-db:
+    image: 'postgres:15'
+    container_name: customer-db
+    environment:
+      - 'POSTGRES_DB=customer_db'
+      - 'POSTGRES_USER=postgres'
+      - 'POSTGRES_PASSWORD=password'
+    ports:
+      - '5434:5432'
+    volumes:
+      - customer_data:/var/lib/postgresql/data
+    networks:
+      - car-rental-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d customer_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Vehicle Availability Service
+  vehicle-availability-service:
+    build:
+      context: ./vehicle-availability-service
+      dockerfile: Dockerfile
+    container_name: vehicle-availability-service
+    ports:
+      - '8081:8081'
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://vehicle-availability-db:5432/vehicle_availability_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      vehicle-availability-db:
+        condition: service_healthy
+    networks:
+      - car-rental-network
+
+  # Booking Service
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    container_name: booking-service
+    ports:
+      - '8082:8082'
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://booking-db:5432/booking_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      booking-db:
+        condition: service_healthy
+    networks:
+      - car-rental-network
+
+  # Customer Service
+  customer-service:
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile
+    container_name: customer-service
+    ports:
+      - '8083:8083'
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://customer-db:5432/customer_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+    depends_on:
+      customer-db:
+        condition: service_healthy
+    networks:
+      - car-rental-network
+
+  # Web Portal
+  web-portal:
+    build:
+      context: ./web-portal
+      dockerfile: Dockerfile
+    container_name: web-portal
+    ports:
+      - '3000:3000'
+    environment:
+      - REACT_APP_VEHICLE_SERVICE_URL=http://localhost:8081
+      - REACT_APP_BOOKING_SERVICE_URL=http://localhost:8082
+      - REACT_APP_CUSTOMER_SERVICE_URL=http://localhost:8083
+    depends_on:
+      - vehicle-availability-service
+      - booking-service
+      - customer-service
+    networks:
+      - car-rental-network
+
+volumes:
+  vehicle_availability_data:
+  booking_data:
+  customer_data:
+
+networks:
+  car-rental-network:
+    driver: bridge
