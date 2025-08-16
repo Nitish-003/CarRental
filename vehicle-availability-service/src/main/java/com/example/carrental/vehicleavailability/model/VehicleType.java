@@ -7,5 +7,7 @@ public enum VehicleType {
     VAN,
     LUXURY,
     ECONOMY,
-    SPORTS
+    SPORTS,
+    ELECTRIC,
+    HATCHBACK
 } 

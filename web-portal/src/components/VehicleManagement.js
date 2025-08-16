@@ -125,7 +125,7 @@ function VehicleManagement() {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Vehicle No</th>
+                <th>License Plate</th>
                 <th>Make</th>
                 <th>Model</th>
                 <th>Year</th>
@@ -172,7 +172,7 @@ function VehicleManagement() {
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Vehicle No</Form.Label>
+                  <Form.Label>License Plate</Form.Label>
                   <Form.Control
                     type="text"
                     value={formData.licensePlate}

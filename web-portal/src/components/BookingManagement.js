@@ -188,7 +188,7 @@ function BookingManagement() {
                   <td>{getVehicleInfo(booking.vehicleId)}</td>
                   <td>{new Date(booking.startDate).toLocaleString()}</td>
                   <td>{new Date(booking.endDate).toLocaleString()}</td>
-                  <td>${booking.totalAmount}</td>
+                  <td>₹{booking.totalAmount}</td>
                   <td>{getStatusBadge(booking.status)}</td>
                   <td>
                     <Button size="sm" variant="outline-primary" onClick={() => handleEdit(booking)}>
@@ -252,7 +252,7 @@ function BookingManagement() {
                     <option value="">Select Vehicle</option>
                     {vehicles.map(vehicle => (
                       <option key={vehicle.id} value={vehicle.id}>
-                        {vehicle.make} {vehicle.model} - ${vehicle.dailyRate}/day
+                        {vehicle.make} {vehicle.model} - ₹{vehicle.dailyRate}/day
                       </option>
                     ))}
                   </Form.Select>

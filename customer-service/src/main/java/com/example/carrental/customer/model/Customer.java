@@ -26,7 +26,7 @@ public class Customer {
     private String email;
     
     @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone number should be valid")
+    @Pattern(regexp = "^\\+?[0-9\\-]{10,15}$", message = "Phone number should be valid")
     private String phoneNumber;
     
     @NotBlank(message = "Address is required")
@@ -39,16 +39,16 @@ public class Customer {
     private String state;
     
     @NotBlank(message = "Zip code is required")
-    @Pattern(regexp = "^\\d{5}(-\\d{4})?$", message = "Zip code should be valid")
+    @Pattern(regexp = "^[0-9]{6}$", message = "Zip code should be 6 digits")
     private String zipCode;
     
     @NotBlank(message = "Country is required")
     private String country;
     
-    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Date of birth should be in YYYY-MM-DD format")
+    @Pattern(regexp = "^(\\d{4}-\\d{2}-\\d{2})?$", message = "Date of birth should be in YYYY-MM-DD format or empty")
     private String dateOfBirth;
     
-    @Pattern(regexp = "^[A-Z0-9]{5,20}$", message = "Driver license should be valid")
+    @Pattern(regexp = "^[A-Z0-9\\-]{5,20}$", message = "Driver license should be valid")
     private String driverLicense;
     
     @Enumerated(EnumType.STRING)
